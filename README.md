@@ -73,7 +73,7 @@ A confirmation expires after five minutes by default. It is single-use and bound
 | --- | --- |
 | M1 · Auth and profiles | Guest, signup, login, preferences, account-scoped orders and carts. Opaque bearer credentials. No social login or account recovery. |
 | M2 · Commerce | 120 restaurants, 3,000 dishes, six cities. Filtered search, menus, edits, distance-based ETA and five simulated delivery stages. Addresses without coordinates use the city centre. |
-| M3 · MCP | Eight typed tools over authenticated Streamable HTTP. All eight exercised with the official Python SDK against the local Docker build. Remote verification is separate. |
+| M3 · MCP | Eight typed tools over authenticated Streamable HTTP. Verified with MCP Inspector CLI and the official Python SDK against the local Docker build. Remote verification is separate. |
 | M4 · Genie | Natural language, quantity edits, clarification and explicit approval. Complex edits depend on interpretation. A failed search with an empty cart can offer up to three filtered alternatives. A suggestion never creates a checkout approval. |
 | M5 · Guardrails | Commerce validates profile restrictions, availability, quantity, total and checkout state. Raw restaurant descriptions stay out of model context. Allergen checks rely on dataset labels and cannot establish cross-contact safety. |
 | M6 · Evaluation | Reproducible full sample run and separate adversarial checks below. |
@@ -115,6 +115,8 @@ python -m tests.guardrails eval-rerun.json
 **A failure that changed the design.** A query for dosa returned butter chicken because the venue was named Dosa Junction. Search now determines dish intent from the catalogue before filtering. An explicit restaurant name can still return its wider menu. [Regression test](tests/dish_search.py).
 
 ## Deployment
+
+**Local Docker verification · 26 December 2026.** MCP Inspector discovered all eight tools and exercised them with a fresh Bengaluru vegetarian profile excluding peanuts. Search and menu returned Masala Dosa (Combo). Cart and preview agreed on ₹286. The simulated order was tracked as PLACED and cancelled successfully. A separate SDK test verified cancellation with a second tracking call. Restarting the container preserved the test order on the named volume.
 
 [Render Blueprint](render.yaml) builds the [Dockerfile](Dockerfile) as one paid web service with a 1 GB disk mounted at `/state`. Set `GROQ_API_KEY` as a private host secret. Render provides the hostname. The container uses `PORT` for the HTTP listener and internal MCP client. Keep one instance and a persistent writable volume for SQLite. For other hosts configure `TWIGGY_PUBLIC_URL` and `TWIGGY_ALLOWED_HOSTS` with the public origin and host respectively, retaining loopback access. Keep HTTP streaming enabled.
 
