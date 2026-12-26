@@ -45,6 +45,7 @@ from fastapi.staticfiles import StaticFiles
 web = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 app.mount("/assets", StaticFiles(directory=web / "assets", check_dir=False), name="assets")
 
+@app.get("/evaluate",include_in_schema=False)
 @app.get("/")
 def root():
     if (web / "index.html").is_file():

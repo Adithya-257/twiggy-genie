@@ -1,6 +1,13 @@
 services:
   - type: web
-    name: twiggy-genie
-    runtime: static
-    buildCommand: npm --prefix frontend ci && npm --prefix frontend run build:static
-    staticPublishPath: ./frontend/dist-static
+    name: twiggy-genie-app
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b

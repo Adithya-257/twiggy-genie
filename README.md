@@ -6,6 +6,12 @@ Order food in a web chat or through an MCP client. Both use the same eight tools
 
 [Architecture](ARCHITECTURE.md) · [Dataset](data/README.md) · [Latest evaluation](eval-alternatives.json) · [MCP setup](#connect-an-mcp-client) · [Deployment](#deployment)
 
+## For evaluators
+
+On the running service, open **/evaluate** for the MCP URL, an isolated test account and an eight-tool walkthrough. The storefront footer links to this page. Use **/health** to check readiness and **/docs** for the REST API. No personal account or Groq key is needed by the evaluator.
+
+If the free host is asleep, open the storefront first and wait for the menus to load before connecting a client. Start with a fresh test token after any restart. Use sample details only. The catalogue is reseeded at startup and demo accounts, sessions, carts and orders can reset.
+
 ## Try a complete order
 
 1. Open the app. A guest session starts automatically. For a repeatable login, choose **Account → Sign in → Create an account**, register with your own test email and password, then sign out and sign back in. There are no shared credentials.
@@ -118,9 +124,9 @@ python -m tests.guardrails eval-rerun.json
 
 **Local Docker verification · 26 December 2026.** MCP Inspector discovered all eight tools and exercised them with a fresh Bengaluru vegetarian profile excluding peanuts. Search and menu returned Masala Dosa (Combo). Cart and preview agreed on ₹286. The simulated order was tracked as PLACED and cancelled successfully. A separate SDK test verified cancellation with a second tracking call. Restarting the container preserved the test order on the named volume.
 
-The [Render Blueprint](render.yaml) deploys a free **static menu preview**. Leave the root directory blank, build with `npm --prefix frontend ci && npm --prefix frontend run build:static` and publish `frontend/dist-static`. No keys or disk are needed. Search, preferences, saved dishes and the sample cart run in the browser. Checkout, accounts, AI, voice and MCP require the full server. This preview cannot be used for remote MCP evaluation.
+The [Render Blueprint](render.yaml) runs a **Free Docker Web Service**. It serves React, FastAPI, chat, voice and MCP together. Use the repository root, branch `main`, Dockerfile `./Dockerfile`, health check `/health` and a private server variable `GROQ_API_KEY` for live inference. The container derives the loopback MCP URL from PORT and the public host from RENDER_EXTERNAL_HOSTNAME. Deploy new commits manually when auto-deploy is off.
 
-For the full app, use the [Dockerfile](Dockerfile) with a writable /state volume. Set `GROQ_API_KEY` as a private host secret. Render provides the hostname. The container uses `PORT` for the HTTP listener and internal MCP client. Keep one instance and a persistent writable volume for SQLite. For other hosts configure `TWIGGY_PUBLIC_URL` and `TWIGGY_ALLOWED_HOSTS` with the public origin and host respectively, retaining loopback access. Keep HTTP streaming enabled.
+This free demo uses ephemeral SQLite and has no paid disk. [Render's free service limits](https://render.com/docs/free) include idle spin-down, cold starts and loss of local data on restarts. A persistent deployment would need durable storage. The optional [static build](render-static.yaml) is a UI preview only. It cannot serve the MCP contract.
 
 Run the following from the source checkout with the virtual environment active. Replace the example origin. The default probe stops after preview and cleans up its cart. The optional flag authorizes a single simulated test order for up to ₹300 and immediately cancels it, exercising all eight tools.
 
@@ -129,7 +135,7 @@ python -m scripts.check_deployment https://your-service.example
 python -m scripts.check_deployment https://your-service.example --checkout
 ```
 
-Then test the guest UI and a registered account in a private window, connect an external MCP client, and verify order history survives service restarts.
+Then test the guest UI and a registered account in a private window, connect an external MCP client, and test tracking during the same session. After a free-host restart, verify that a new guest can start again.
 
 ## AI usage log
 

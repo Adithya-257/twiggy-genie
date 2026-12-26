@@ -82,6 +82,11 @@ async function api(path, body, method = body ? "POST" : "GET", signal) {
   if (res.ok && path.endsWith("/stream"))
     return res.body.pipeThrough(new TextDecoderStream());
   const data = await res.json();
+  if (res.status === 401 && !path.startsWith("auth/")) {
+    throw Error(
+      "This demo session expired. Reload and choose Retry as guest to start fresh.",
+    );
+  }
   if (!res.ok)
     throw Error(
       Array.isArray(data.detail)
@@ -864,6 +869,14 @@ function App() {
               </p>
             )}
         <footer>
+          {!showcase && (
+            <>
+              <a href="/evaluate" className="underline">
+                Test the MCP server
+              </a>{" "}
+              ·{" "}
+            </>
+          )}
           Simulated delivery · Illustrative photos · Allergen filters rely on
           menu labels only.
         </footer>
@@ -1476,4 +1489,143 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+function Evaluation() {
+  const [token, setToken] = state(""),
+    [notice, setNotice] = state(""),
+    [busy, setBusy] = state(false);
+  const endpoint = location.origin + "/mcp";
+  async function issue() {
+    setBusy(true);
+    setToken("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/eval/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(initial),
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (!data.token) throw Error();
+      setToken(data.token);
+      setNotice("Fresh account ready. Keep this token private.");
+    } catch {
+      setNotice("Could not create a session. Check service health and retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function copy(text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNotice(label + " copied.");
+    } catch {
+      setNotice("Clipboard unavailable. Select the field and copy manually.");
+    }
+  }
+  return (
+    <main className="eval-guide">
+      <a href="/" className="brand">
+        <Soup /> Twiggy<span>Genie</span>
+      </a>
+      <h1>Test the MCP server</h1>
+      <p>
+        Use MCP Inspector in proxy mode with Streamable HTTP. Each test account
+        has its own cart. All orders are simulated.
+      </p>
+      <div className="row gap-4 flex-wrap">
+        <a href="/">Open storefront</a>
+        <a href="/health">Service health</a>
+        <a href="/docs">API docs</a>
+        <a href="https://github.com/Adithya-257/twiggy-genie#evaluation-and-regression-tests">
+          Evaluation report
+        </a>
+      </div>
+      <section>
+        <h2>1. Connect a client</h2>
+        <label>
+          Server URL
+          <input readOnly value={endpoint} onFocus={(e) => e.target.select()} />
+        </label>
+        <button className="primary" onClick={() => copy(endpoint, "URL")}>
+          Copy URL
+        </button>
+        <p>Bengaluru · Vegetarian · Exclude peanuts · ₹500 budget</p>
+        <button className="primary" disabled={busy} onClick={issue}>
+          {busy
+            ? "Creating…"
+            : token
+              ? "Create another account"
+              : "Create test account"}
+        </button>
+        {token && (
+          <>
+            <label>
+              Authorization header value
+              <input
+                readOnly
+                type="password"
+                value={"Bearer " + token}
+                onFocus={(e) => e.target.select()}
+              />
+            </label>
+            <button
+              className="primary"
+              onClick={() => copy("Bearer " + token, "Header value")}
+            >
+              Copy Bearer value
+            </button>
+            <button
+              className="underline ml-3"
+              onClick={() => copy(token, "Token")}
+            >
+              Copy token only
+            </button>
+          </>
+        )}
+        <p role="status">{notice}</p>
+        <p>
+          For a custom profile, use <code>POST /api/eval/token</code> in the API
+          docs. If the demo restarts, create a fresh token and reconnect.
+        </p>
+      </section>
+      <section>
+        <h2>2. Try all eight tools</h2>
+        <ol>
+          {[
+            [
+              "search_restaurants",
+              'Use {"query":"masala dosa","max_price":300}.',
+            ],
+            [
+              "get_menu",
+              "Pass restaurant_id from a search result. Choose a matching dish.",
+            ],
+            ["add_to_cart", "Pass its dish_id, quantity 1 and max_total 300."],
+            ["view_cart", "Check the item, total and ETA."],
+            [
+              "preview_order",
+              "Show the preview and wait for approval. Keep the confirmation_id private.",
+            ],
+            [
+              "place_order",
+              "Only after approval, use the confirmation_id. Above ₹2,000 ask again before setting confirm_high_total.",
+            ],
+            ["track_order", "Use the returned order_id."],
+            [
+              "cancel_order",
+              "Use the same order_id before dispatch. Track again to verify cancellation.",
+            ],
+          ].map(([name, desc]) => (
+            <li key={name}>
+              <code>{name}</code> {desc}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </main>
+  );
+}
+createRoot(document.getElementById("root")).render(
+  !showcase && location.pathname === "/evaluate" ? <Evaluation /> : <App />,
+);

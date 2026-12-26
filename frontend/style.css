@@ -1276,3 +1276,54 @@ select {
   border-radius: 20px;
   font-weight: 700;
 }
+.eval-guide {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 32px 18px 60px;
+  line-height: 1.6;
+}
+.eval-guide h1 {
+  font-size: clamp(28px, 5vw, 44px);
+  margin: 24px 0 8px;
+}
+.eval-guide p,
+.eval-guide label,
+.eval-guide li {
+  display: block;
+  margin: 14px 0;
+}
+.eval-guide li {
+  display: list-item;
+}
+.eval-guide ol {
+  list-style: decimal;
+  padding-left: 22px;
+}
+.eval-guide section {
+  background: white;
+  padding: clamp(16px, 4vw, 30px);
+  border-radius: 22px;
+  box-shadow: 0 8px 28px #6330080d;
+  margin-top: 24px;
+}
+.eval-guide input {
+  display: block;
+  width: 100%;
+  border: 1px solid #dfcbb8;
+  border-radius: 12px;
+  background: #fff8f0;
+  padding: 12px;
+  margin-top: 6px;
+}
+.eval-guide a:not(.brand),
+.eval-guide code {
+  color: #923710;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.eval-guide a:not(.brand) {
+  text-decoration: underline;
+}
+.eval-guide button {
+  padding: 10px 14px;
+}
