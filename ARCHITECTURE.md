@@ -59,6 +59,8 @@ Use a per-user async lock in the single-worker prototype and store the conversat
 
 ## Search and alternative ranking
 
+The controller stores the exact sequence of displayed dish IDs with the user’s session, along with the quantity, filters, cart revision and a 15-minute expiry. Before planning a turn, it separates this private list from the model context. A direct choice such as “select the last one and order it” resolves to one ID and uses the existing cart and preview tools. There is no second search. Invalid positions retain the list for a correction. A different search replaces it, and a successful selection consumes it. A changed cart or an expired list requires a new search.
+
 [Commerce](backend/commerce.py) resolves a dish query against the catalogue before applying availability or price filters. This prevents a restaurant name from supplying unrelated matches when a dish is unaffordable. Chaat aliases use a dish family. A venue query still searches restaurant names.
 
 For a no-match search with an empty cart, [Genie](backend/agent.py) can issue one additional read-only MCP search within its tool budget. It broadens the dish term or cuisine while keeping quantity, price, profile, exclusions, ETA and spice filters. Results are ranked by shared dish words, related categories, rating, total price and ETA. The response contains up to three distinct base dishes with combined prices. This is a heuristic over the returned candidates. No selection or confirmation is inferred.

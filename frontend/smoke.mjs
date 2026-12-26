@@ -297,6 +297,17 @@ try {
     );
   }
   await page.setViewportSize(originalViewport);
+  const lastDish = await modal.locator(".pick strong").last().innerText();
+  const lastVenue = await modal.locator(".pick span").last().innerText();
+  await modal.getByRole("textbox").fill("select the last one and order it");
+  await modal.getByRole("button", { name: "Send", exact: true }).click();
+  await modal.getByText("Confirm simulated order").waitFor();
+  const previewText = await modal.locator(".bubble").last().innerText();
+  assert(
+    previewText.includes(lastDish.replace(/^\d+\. /, "")) &&
+      previewText.includes(lastVenue),
+  );
+  console.log("Passed numbered menu selection and preview without checkout");
   await click("Close");
   const credentials = async (password) => {
     await modal.getByLabel("Email").fill("shopper@example.test");

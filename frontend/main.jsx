@@ -1155,8 +1155,11 @@ function App() {
                         <strong>Menu matches</strong>
                         {m.options.map((d, i) => (
                           <div key={i} className="pick">
-                            <strong>{d.name}</strong>
-                            <b>₹{d.price}</b>
+                            <strong>
+                              {i + 1}. {d.quantity > 1 && d.quantity + " × "}
+                              {d.name}
+                            </strong>
+                            <b>₹{d.price * (d.quantity || 1)}</b>
                             <span>{d.restaurant}</span>
                             <small>
                               ★ {d.rating}/5 · {d.eta_minutes} min · Spice{" "}
@@ -1164,6 +1167,9 @@ function App() {
                             </small>
                           </div>
                         ))}
+                        <small>
+                          Try “Order the first one” or “Select the last one”.
+                        </small>
                         <small>Allergen filters use menu labels only.</small>
                       </div>
                     ) : (

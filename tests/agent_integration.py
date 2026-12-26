@@ -131,6 +131,34 @@ async def run(url):
                               for k in matches) and not response["cart"]["items"],"Jain gluten-free browsing without cart edits")
         async def search(message, **args):
             return await turn(s,message,FakeModel(tool_reply("search_restaurants",args),text_reply("No matches found")))
+        for phrase,index in [("order the first one",0),("I'll take the second one",1),
+                             ("select the last one and order it",-1),("add option #2 to my cart",1)]:
+            shown,trace=await search("Show me dosa under 300",query="dosa",max_price=300)
+            ids=next(e["matches"] for e in trace if e.get("matches"))[:5]
+            selected,trace=await turn(s,phrase,FakeModel())
+            item=selected["cart"]["items"][-1]
+            check(item["id"]==ids[index] and item["restaurant_name"]==shown["options"][index]["restaurant"]
+                  and selected["awaiting_confirmation"] and not selected["order"]
+                  and not selected["usage"]["llm_calls"] and not any(e.get("tool")=="search_restaurants" for e in trace),
+                  "exact option without re-search: "+phrase)
+            s=await new()
+        await search("Show dosa",query="dosa")
+        shown,_=await search("Show chaat",query="chaat")
+        missing,_=await turn(await new(),"order the first one",FakeModel())
+        invalid,_=await turn(s,"order the ninth one",FakeModel())
+        check(not missing["cart"]["items"] and not invalid["cart"]["items"] and "?" in invalid["reply"],
+              "missing, cross-user and out-of-range choices never add")
+        selected,_=await turn(s,"last one",FakeModel())
+        item=selected["cart"]["items"][0]
+        check(item["name"]==shown["options"][-1]["name"] and item["price"]==shown["options"][-1]["price"]
+              and item["restaurant_name"]==shown["options"][-1]["restaurant"],"latest sorted list survives invalid choice")
+        s=await new(city="Delhi",diet="nonveg")
+        offers,_=await turn(s,"chicken biryani for two",FakeModel())
+        selected,_=await turn(s,"order the second one",FakeModel())
+        item=selected["cart"]["items"][0]
+        check(item["quantity"]==2 and item["name"] in offers["reply"].splitlines()[2]
+              and selected["cart"]["total"]<=500 and selected["awaiting_confirmation"],"alternative preserves quantity and cap")
+        s=await new()
         result,events=await search("Best veg chats",query="chats")
         check(any(e.get("count",0)>0 for e in events),"chats matches chaat")
         result,events=await search("Show me the best veg chats",city="Bengaluru",diet="veg",limit=5,query="veg chats")

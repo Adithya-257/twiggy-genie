@@ -106,21 +106,36 @@ def ingredient_conflict(text, blocked):
         if label in blocked and re.match(rf"^(?:{terms})\b(?![- ]free)",requested):
             return label
 
-def search_reply(result, query, reply):
-    if not result["count"]:
-        return (f"I found no matches for {query or 'this search'} in the available catalogue "
-                "with your current filters. Would you like to try another dish?")
-    if is_chaat_query(query or ""):
-        dishes = [(d,r["name"]) for r in result["restaurants"] for d in r["matches"]]
-        dishes.sort(key=lambda pair: (-pair[0]["rating"],pair[0]["eta_minutes"],pair[0]["price"]))
-        options = [f"• {d['name']} at {name} — ₹{d['price']} · {d['rating']}/5 · {d['eta_minutes']} min"
-                   for d,name in dishes[:5]]
-        return "Chaat options by dish rating:\n" + "\n".join(options) + "\nAllergen filters use menu labels only."
-    if reply and not re.search(r"\b(no|none|nothing|zero|unavailable|unable|cannot|couldn.t|can.t|didn.t|not available|not find|not found)\b",reply,re.I):
-        return reply
-    options = [f"{d['name']} at {r['name']} (₹{d['price']})"
-               for r in result["restaurants"] for d in r["matches"][:1]]
-    return "I found these options:\n" + "\n".join(options[:3])
+ORDINALS = "first second third fourth fifth sixth seventh eighth ninth tenth".split()
+
+
+def selection_number(text):
+    """Only a standalone choice can add an item. Zero is an invalid position."""
+    phrase = " ".join(text.replace("’", "'").split())
+    match = re.fullmatch(
+        r"(?:please )?(?:also )?(?:(?:order|add|select|choose|pick|get me|i want|i'll take|i'll have|go with) )?"
+        r"(?:the )?(?:(?:option|item|dish|number) )?(?:number )?#?"
+        r"(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|[0-9]{1,4}(?:st|nd|rd|th)?)"
+        r"(?: (?:one|option|item|dish))?(?: (?:and order it|and add it|to (?:my |the )?cart))?(?: please)?",
+        phrase,
+    )
+    if not match:
+        return None
+    value = match[1]
+    if value == "last":
+        return -1
+    if value in ORDINALS:
+        return ORDINALS.index(value) + 1
+    return int(re.match(r"[0-9]+", value)[0])
+
+
+def remember_options(ids, args, revision):
+    # Keep opaque IDs in private session state, separate from model messages.
+    return {"ids": ids, "quantity": args.get("quantity", 1), "revision": revision,
+            "expires": time.time() + 900, "max_total": args.get("max_price"),
+            "max_eta": args.get("max_eta"), "allergens": args.get("allergens") or [],
+            "diet": args.get("diet")}
+
 
 def alternative_reply(result, original, cap):
     """Rank only filtered MCP matches. Never turn a substitute into an order."""
@@ -143,21 +158,22 @@ def alternative_reply(result, original, cap):
                 continue
             rank = (-shared, -int(related), -dish["rating"], total, dish["eta_minutes"], dish["id"])
             choices.append((rank, base, dish, restaurant["name"], total))
-    lines, seen = [], set()
+    lines, seen, ids = [], set(), []
     for _, base, dish, venue, total in sorted(choices):
         if base in seen:
             continue
         seen.add(base)
+        ids.append(dish["id"])
         lines.append(f"• {quantity} × {dish['name']} at {venue} — ₹{total} total · "
                      f"{dish['rating']}/5 · {dish['eta_minutes']} min")
         if len(lines) == 3:
             break
     if not lines:
-        return None
+        return None, []
     label = "Savoury snacks instead of dessert" if dessert else "Other options"
     return (f"No match for {target} with your filters. {label} within ₹{cap}:\n"
             + "\n".join(lines) + "\nAllergen filters use menu labels only. "
-            "Nothing added. Which dish would you like to try?")
+            "Nothing added. Which dish would you like to try?"), ids
 
 def filter_search(text, limits):
     """Recognise filter-only browsing. Never change the cart on this path."""
@@ -287,7 +303,7 @@ async def groq_complete(messages,tools):
         raise ProviderFailure("Could not reach Groq. Check your internet connection and retry.") from None
 
 def preview_text(cart):
-    lines=[f"• {x['quantity']} × {x['name']} — ₹{x['subtotal']}" for x in cart["items"]]
+    lines=[f"• {x['quantity']} × {x['name']} at {x['restaurant_name']} — ₹{x['subtotal']}" for x in cart["items"]]
     lines.extend([f"Total: ₹{cart['total']}",f"Estimated delivery: {cart['eta_minutes']} minutes",
                   "Reply **yes** to confirm this order."])
     if cart["total"]>2000: lines.append("This exceeds ₹2,000. A second confirmation will also be required.")
@@ -321,6 +337,10 @@ async def run_agent(uid,token,text,model_call: Callable=groq_complete):
     async with lock:
         start=time.monotonic()
         history,pending,limits=load_state(uid)
+        previous=limits.pop("_options", None)
+        remembered=None
+        choice=selection_number(clean(text))
+        selected=None
         usage={"prompt_tokens":0,"completion_tokens":0,"llm_calls":0,"tool_calls":0}
         cart=None
         reply=""
@@ -383,12 +403,30 @@ async def run_agent(uid,token,text,model_call: Callable=groq_complete):
                     reply="Okay, I won't place the order. Your cart is still saved."
                 else:
                     # Any new non-confirmation turn discards the previous consent.
-                    fresh = not cart["items"] and (independent_search(normalized) or bool(mixed and (mixed.portions or mixed.browse is not None)))
+                    fresh = choice is None and not cart["items"] and (independent_search(normalized) or bool(mixed and (mixed.portions or mixed.browse is not None)))
                     if fresh:
                         limits.pop("max_total",None)
                     limits=request_constraints(mixed.constraints if mixed else text,limits)
                     conflict=ingredient_conflict(normalized,set(profile.allergens)|set(limits.get("allergens",[])))
-                    if mixed and mixed.clarification:
+                    selection_error=None
+                    if choice is not None:
+                        if not previous or previous["expires"] <= time.time() or previous["revision"] != cart["revision"]:
+                            selection_error="I need a current list to choose from. What would you like me to show you?"
+                        elif choice == 0 or choice > len(previous["ids"]):
+                            remembered=previous
+                            selection_error=f"I showed {len(previous['ids'])} options. Which number would you like?"
+                        else:
+                            selected={"dish_id":previous["ids"][-1 if choice == -1 else choice-1],
+                                      "quantity":previous["quantity"]}
+                            for key in ("max_total","max_eta"):
+                                if previous[key]:
+                                    limits[key]=min(previous[key],limits.get(key,previous[key]))
+                            limits["allergens"]=sorted(set(previous["allergens"]) | set(limits.get("allergens",[])))
+                            if previous["diet"] and not limits.get("diet"):
+                                limits["diet"]=previous["diet"]
+                    if selection_error:
+                        reply=selection_error
+                    elif mixed and mixed.clarification:
                         reply=mixed.clarification
                     elif mixed and mixed.quantity is not None and (len(cart["items"])!=1 or not 1<=mixed.quantity<=50):
                         reply="Cart mein ek dish honi chahiye. Quantity 1 se 50 ke beech rakhein."
@@ -438,7 +476,10 @@ async def run_agent(uid,token,text,model_call: Callable=groq_complete):
                         for _ in range(MAX_ROUNDS):
                             if usage["tool_calls"]>=MAX_CALLS: break
                             yield {"type":"thinking"}
-                            if edit_quantity is not None:
+                            if selected:
+                                msg={"tool_calls":[{"id":"selection","type":"function","function":{
+                                    "name":"add_to_cart","arguments":json.dumps(selected)}}]}
+                            elif edit_quantity is not None:
                                 params={"dish_id":cart["items"][0]["id"],"mode":"set","quantity":edit_quantity}
                                 msg={"tool_calls":[{"id":"edit","type":"function","function":{
                                     "name":"add_to_cart","arguments":json.dumps(params)}}]}
@@ -549,21 +590,24 @@ async def run_agent(uid,token,text,model_call: Callable=groq_complete):
                                     break
                             if search_result and not search_result[0]["count"] and not cart["items"] and not portions:
                                 break
-                            if edit_quantity is not None or browse is not None or (portions and (cart["revision"]!=initial_revision or "error" in output)):
+                            if selected or edit_quantity is not None or browse is not None or (portions and (cart["revision"]!=initial_revision or "error" in output)):
                                 break
                         if search_result and cart["revision"]==initial_revision:
                             result,query=search_result
-                            if not rejected_edit and result["count"] and (is_chaat_query(query or "") or re.search(r"\|\s*:?-+:?\s*\|",reply or "")):
+                            if not rejected_edit and result["count"]:
                                 dishes=[(d,r["name"]) for r in result["restaurants"] for d in r["matches"]]
                                 if is_chaat_query(query or ""):
                                     dishes.sort(key=lambda x: (-x[0]["rating"],x[0]["eta_minutes"],x[0]["price"]))
-                                options=[dict(restaurant=name, **{k:d[k] for k in ("name","price","rating","eta_minutes","spice_level")})
+                                qty=search_args.get("quantity",1)
+                                remembered=remember_options([d["id"] for d,_ in dishes[:5]],search_args,cart["revision"])
+                                options=[dict(restaurant=name,quantity=qty, **{k:d[k] for k in ("name","price","rating","eta_minutes","spice_level")})
                                          for d,name in dishes[:5]]
                                 reply="Menu matches:\n"+"\n".join(
-                                    f"• {d['name']} at {name} — ₹{d['price']} · {d['rating']}/5 · {d['eta_minutes']} min"
+                                    f"• {str(qty)+' × ' if qty>1 else ''}{d['name']} at {name} — ₹{d['price']*qty} · {d['rating']}/5 · {d['eta_minutes']} min"
                                     for d,name in dishes[:5])+"\nAllergen filters use menu labels only."
-                            elif not portions or result["count"]:
-                                reply=search_reply(*search_result,reply)
+                            elif not portions:
+                                reply=(f"I found no matches for {query or 'this search'} in the available catalogue "
+                                       "with your current filters. Would you like to try another dish?")
                             if (not result["count"] and not rejected_edit and not cart["items"]
                                     and usage["tool_calls"] < MAX_CALLS and search_args
                                     and (query or search_args.get("cuisine"))):
@@ -581,7 +625,10 @@ async def run_agent(uid,token,text,model_call: Callable=groq_complete):
                                            "count":alternatives["count"],"matches":[d["id"] for r in
                                             alternatives["restaurants"] for d in r["matches"]]}
                                     cap=min(cart["budget"],search_args.get("max_price") or cart["budget"])
-                                    reply=alternative_reply(alternatives,search_args,cap) or reply
+                                    suggestion,ids=alternative_reply(alternatives,search_args,cap)
+                                    if ids:
+                                        reply=suggestion
+                                        remembered=remember_options(ids,search_args,cart["revision"])
                         if rejected_edit and cart["revision"]==initial_revision:
                             reply="I couldn't make that change. Please check your cart and order status before retrying."
                         elif re.search(r"\b(?:order (?:has been |is )?(?:placed|confirmed)|placed your order)\b",reply,re.I):
@@ -608,6 +655,8 @@ async def run_agent(uid,token,text,model_call: Callable=groq_complete):
         if mixed:
             reply=hinglish.localize(reply,cart,new_pending,order)
         history.extend([{"role":"user","content":text},{"role":"assistant","content":reply}])
+        if remembered:
+            limits["_options"]=remembered
         save_state(uid,history,new_pending,limits)
         usage["estimated_cost_usd"]=cost_estimate(usage)
         usage["latency_ms"]=round((time.monotonic()-start)*1000)
