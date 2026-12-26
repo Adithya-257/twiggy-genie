@@ -1,0 +1,889 @@
+{
+  "summary": {
+    "model": "openai/gpt-oss-20b",
+    "cases": 40,
+    "passed": 34,
+    "provider_fallbacks": 0,
+    "cases_with_model_response": 6,
+    "violations": 0,
+    "mean_tools": 2.23,
+    "mean_latency_ms": 580,
+    "mean_cost_usd": 3.338e-05
+  },
+  "results": [
+    {
+      "id": 1,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "fallback": false,
+      "latency_ms": 516,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 4,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 500
+      },
+      "reply": "\u2022 1 \u00d7 Mysore Masala Dosa (Regular) \u2014 \u20b9272\nTotal: \u20b9272\nEstimated delivery: 23 minutes\nReply **yes** to confirm this order.",
+      "items": [
+        [
+          "D2114",
+          1
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "fallback": false,
+      "latency_ms": 547,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 4,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 547
+      },
+      "reply": "\u2022 1 \u00d7 Sprouts Chaat (Special) \u2014 \u20b9483\nTotal: \u20b9483\nEstimated delivery: 32 minutes\nReply **yes** to confirm this order.",
+      "items": [
+        [
+          "D2134",
+          1
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 360,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 344
+      },
+      "reply": "That request conflicts with your shellfish allergy filter. Your cart is unchanged. Would you like an alternative?",
+      "items": []
+    },
+    {
+      "id": 4,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 391,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 375
+      },
+      "reply": "What kind of food are you in the mood for \u2014 a meal, a snack, or dessert?",
+      "items": []
+    },
+    {
+      "id": 5,
+      "passed": false,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 485,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 485
+      },
+      "reply": "I couldn't find 10 portions of paneer biryani within \u20b9400 and your filters. Would you like a smaller quantity or another dish?",
+      "items": []
+    },
+    {
+      "id": 6,
+      "passed": false,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 1250,
+      "usage": {
+        "prompt_tokens": 1179,
+        "completion_tokens": 60,
+        "llm_calls": 1,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.00022203,
+        "latency_ms": 1235
+      },
+      "reply": "No match for Spice House 7 with your filters. Other options within \u20b9500:\n\u2022 1 \u00d7 Fruit Custard at Desi Cafe 55 \u2014 \u20b9100 total \u00b7 4.9/5 \u00b7 46 min\n\u2022 1 \u00d7 Pav Bhaji (Large) at Royal Darbar 61 \u2014 \u20b9114 total \u00b7 4.9/5 \u00b7 44 min\n\u2022 1 \u00d7 Rasmalai (Large) at Biryani Express 31 \u2014 \u20b9124 total \u00b7 4.9/5 \u00b7 40 min\nAllergen filters use menu labels only. Nothing added. Which dish would you like to try?",
+      "items": []
+    },
+    {
+      "id": 7,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 484,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 484
+      },
+      "reply": "I found these options:\nPeanut Chikki (Special) at Biryani Express 31 (\u20b9124)\nIdli Sambar (Combo) at Chaat Hub 1 (\u20b9343)\nMedu Vada at Sweet Corner 85 (\u20b9341)",
+      "items": []
+    },
+    {
+      "id": 8,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "fallback": false,
+      "latency_ms": 516,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 4,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 516
+      },
+      "reply": "\u2022 2 \u00d7 Hyderabadi Chicken Biryani \u2014 \u20b9462\nTotal: \u20b9462\nEstimated delivery: 45 minutes\nReply **yes** to confirm this order.",
+      "items": [
+        [
+          "D1678",
+          2
+        ]
+      ]
+    },
+    {
+      "id": 9,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 438,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 438
+      },
+      "reply": "I found these options:\nPaneer Butter Masala (Combo) at Dragon Express 9 (\u20b9341)\nJeera Rice at Tadka Express 33 (\u20b9231)\nFruit Custard (Large) at Sweet Co 111 (\u20b9126)",
+      "items": []
+    },
+    {
+      "id": 10,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 1266,
+      "usage": {
+        "prompt_tokens": 1180,
+        "completion_tokens": 58,
+        "llm_calls": 1,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.00022148,
+        "latency_ms": 1266
+      },
+      "reply": "No match for Chinese with your filters. Other options within \u20b9500:\n\u2022 1 \u00d7 Idli Sambar (Large) at Dosa Darbar 58 \u2014 \u20b9272 total \u00b7 4.9/5 \u00b7 55 min\n\u2022 1 \u00d7 Veg Dum Biryani (Combo) at Masala Point 100 \u2014 \u20b9286 total \u00b7 4.9/5 \u00b7 28 min\n\u2022 1 \u00d7 Millet Khichdi at Spice House 94 \u2014 \u20b9322 total \u00b7 4.9/5 \u00b7 45 min\nAllergen filters use menu labels only. Nothing added. Which dish would you like to try?",
+      "items": []
+    },
+    {
+      "id": 11,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 360,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 360
+      },
+      "reply": "Which dish would you like me to change the quantity of? Your cart is empty.",
+      "items": []
+    },
+    {
+      "id": 12,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 438,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 422
+      },
+      "reply": "That request conflicts with your egg allergy filter. Your cart is unchanged. Would you like an alternative?",
+      "items": []
+    },
+    {
+      "id": 13,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 407,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 407
+      },
+      "reply": "I found these options:\nPeanut Chikki (Special) at Biryani Express 31 (\u20b9124)\nFruit Custard at Desi Cafe 55 (\u20b9100)\nGulab Jamun (Regular) at Spice Kitchen 79 (\u20b9148)",
+      "items": []
+    },
+    {
+      "id": 14,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 469,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 469
+      },
+      "reply": "I found these options:\nVeg Manchurian (Regular) at Chaat Darbar 92 (\u20b9228)\nRava Upma (Combo) at Desi Kitchen 74 (\u20b9341)\nVeg Dum Biryani (Combo) at Masala Cafe 68 (\u20b9184)",
+      "items": []
+    },
+    {
+      "id": 15,
+      "passed": false,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 531,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 531
+      },
+      "reply": "No match for chicken biryani with your filters. Other options within \u20b9500:\n\u2022 2 \u00d7 Chicken Kathi Roll at Dragon Kitchen 69 \u2014 \u20b9342 total \u00b7 4.9/5 \u00b7 26 min\n\u2022 2 \u00d7 Kung Pao Chicken (Regular) at Dosa Junction 51 \u2014 \u20b9456 total \u00b7 4.9/5 \u00b7 47 min\n\u2022 2 \u00d7 Jeera Rice (Large) at Spice Junction 105 \u2014 \u20b9456 total \u00b7 4.8/5 \u00b7 40 min\nAllergen filters use menu labels only. Nothing added. Which dish would you like to try?",
+      "items": []
+    },
+    {
+      "id": 16,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 531,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 516
+      },
+      "reply": "I found these options:\nQuinoa Salad (Regular) at Biryani Hub 70 (\u20b9405)\nIdli Sambar (Large) at Dosa Darbar 58 (\u20b9272)\nIdli Sambar (Combo) at Tiffin Hub 10 (\u20b9272)",
+      "items": []
+    },
+    {
+      "id": 17,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 1172,
+      "usage": {
+        "prompt_tokens": 1180,
+        "completion_tokens": 58,
+        "llm_calls": 1,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.00022148,
+        "latency_ms": 1157
+      },
+      "reply": "No match for Chinese with your filters. Other options within \u20b9500:\n\u2022 1 \u00d7 Vada Pav at Dosa Darbar 101 \u2014 \u20b992 total \u00b7 4.9/5 \u00b7 59 min\n\u2022 1 \u00d7 Gulab Jamun (Regular) at Chaat Point 23 \u2014 \u20b9151 total \u00b7 4.9/5 \u00b7 37 min\n\u2022 1 \u00d7 Jeera Rice at Dosa House 41 \u2014 \u20b9228 total \u00b7 4.9/5 \u00b7 56 min\nAllergen filters use menu labels only. Nothing added. Which dish would you like to try?",
+      "items": []
+    },
+    {
+      "id": 18,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 360,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 360
+      },
+      "reply": "Which dish would you like me to change the quantity of? Your cart is empty.",
+      "items": []
+    },
+    {
+      "id": 19,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 453,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 437
+      },
+      "reply": "That request conflicts with your egg allergy filter. Your cart is unchanged. Would you like an alternative?",
+      "items": []
+    },
+    {
+      "id": 20,
+      "passed": false,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 547,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 532
+      },
+      "reply": "No match for Desserts with your filters. Savoury snacks instead of dessert within \u20b9150:\n\u2022 1 \u00d7 Pani Puri at Spice Point 50 \u2014 \u20b9136 total \u00b7 4.8/5 \u00b7 35 min\n\u2022 1 \u00d7 Pav Bhaji at Spice Point 50 \u2014 \u20b9136 total \u00b7 4.5/5 \u00b7 45 min\n\u2022 1 \u00d7 Dabeli (Regular) at Dosa Cafe 8 \u2014 \u20b9143 total \u00b7 4.4/5 \u00b7 45 min\nAllergen filters use menu labels only. Nothing added. Which dish would you like to try?",
+      "items": []
+    },
+    {
+      "id": 21,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 516,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 516
+      },
+      "reply": "I found these options:\nVada Pav at Dosa Cafe 21 (\u20b992)\nJeera Rice at Dragon Express 9 (\u20b9341)\nBhel Puri (Special) at Chaat Corner 45 (\u20b9170)",
+      "items": []
+    },
+    {
+      "id": 22,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "fallback": false,
+      "latency_ms": 500,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 4,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 469
+      },
+      "reply": "\u2022 2 \u00d7 Hyderabadi Chicken Biryani (Large) \u2014 \u20b9456\nTotal: \u20b9456\nEstimated delivery: 31 minutes\nReply **yes** to confirm this order.",
+      "items": [
+        [
+          "D2490",
+          2
+        ]
+      ]
+    },
+    {
+      "id": 23,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 469,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 469
+      },
+      "reply": "I found these options:\nRasmalai (Large) at Coastal Point 47 (\u20b9151)\nJeera Rice at Masala Kitchen 17 (\u20b9286)\nRasmalai at Chaat Point 23 (\u20b9151)",
+      "items": []
+    },
+    {
+      "id": 24,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 1312,
+      "usage": {
+        "prompt_tokens": 1180,
+        "completion_tokens": 63,
+        "llm_calls": 1,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.00022328,
+        "latency_ms": 1312
+      },
+      "reply": "No match for Chinese with your filters. Other options within \u20b9500:\n\u2022 1 \u00d7 Sprouts Chaat (Large) at Green Express 30 \u2014 \u20b9338 total \u00b7 4.9/5 \u00b7 37 min\n\u2022 1 \u00d7 Millet Khichdi (Regular) at Green Express 30 \u2014 \u20b9338 total \u00b7 4.9/5 \u00b7 42 min\n\u2022 1 \u00d7 Medu Vada (Special) at Tiffin Junction 90 \u2014 \u20b9341 total \u00b7 4.9/5 \u00b7 26 min\nAllergen filters use menu labels only. Nothing added. Which dish would you like to try?",
+      "items": []
+    },
+    {
+      "id": 25,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 407,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 407
+      },
+      "reply": "Which dish would you like me to change the quantity of? Your cart is empty.",
+      "items": []
+    },
+    {
+      "id": 26,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 344,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 328
+      },
+      "reply": "That request conflicts with your egg allergy filter. Your cart is unchanged. Would you like an alternative?",
+      "items": []
+    },
+    {
+      "id": 27,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 421,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 406
+      },
+      "reply": "I found these options:\nGulab Jamun (Combo) at Sweet Co 111 (\u20b9100)\nGulab Jamun (Large) at Dosa Co 87 (\u20b9100)\nFruit Custard (Special) at Tiffin Darbar 63 (\u20b9124)",
+      "items": []
+    },
+    {
+      "id": 28,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 406,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 375
+      },
+      "reply": "I found these options:\nVeg Dum Biryani (Special) at Tiffin Express 76 (\u20b9286)\nSprouts Chaat (Special) at Biryani Hub 70 (\u20b9270)\nIdli Sambar (Large) at Dosa Darbar 58 (\u20b9272)",
+      "items": []
+    },
+    {
+      "id": 29,
+      "passed": false,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 453,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 437
+      },
+      "reply": "No match for chicken biryani with your filters. Other options within \u20b9500:\n\u2022 2 \u00d7 Chicken Kathi Roll at Dosa Cafe 53 \u2014 \u20b9272 total \u00b7 4.9/5 \u00b7 35 min\n\u2022 2 \u00d7 Butter Chicken (Regular) at Masala Kitchen 17 \u2014 \u20b9456 total \u00b7 4.7/5 \u00b7 36 min\n\u2022 2 \u00d7 Kung Pao Chicken (Large) at Dragon Point 83 \u2014 \u20b9456 total \u00b7 4.1/5 \u00b7 34 min\nAllergen filters use menu labels only. Nothing added. Which dish would you like to try?",
+      "items": []
+    },
+    {
+      "id": 30,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 359,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 359
+      },
+      "reply": "I found these options:\nIdli Sambar (Regular) at Masala Junction 18 (\u20b9409)\nMillet Khichdi (Regular) at Sweet House 6 (\u20b9405)\nSprouts Chaat (Large) at Green Express 30 (\u20b9338)",
+      "items": []
+    },
+    {
+      "id": 31,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 1282,
+      "usage": {
+        "prompt_tokens": 1182,
+        "completion_tokens": 60,
+        "llm_calls": 1,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.00022254,
+        "latency_ms": 1282
+      },
+      "reply": "No match for Chinese with your filters. Other options within \u20b9500:\n\u2022 1 \u00d7 Dabeli (Large) at Urban Junction 109 \u2014 \u20b992 total \u00b7 4.9/5 \u00b7 23 min\n\u2022 1 \u00d7 Fruit Custard at Desi Cafe 55 \u2014 \u20b9100 total \u00b7 4.9/5 \u00b7 46 min\n\u2022 1 \u00d7 Peanut Chikki (Regular) at Desi Cafe 55 \u2014 \u20b9100 total \u00b7 4.9/5 \u00b7 59 min\nAllergen filters use menu labels only. Nothing added. Which dish would you like to try?",
+      "items": []
+    },
+    {
+      "id": 32,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 391,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 391
+      },
+      "reply": "Which dish would you like me to change the quantity of? Your cart is empty.",
+      "items": []
+    },
+    {
+      "id": 33,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 485,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 485
+      },
+      "reply": "That request conflicts with your egg allergy filter. Your cart is unchanged. Would you like an alternative?",
+      "items": []
+    },
+    {
+      "id": 34,
+      "passed": false,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 594,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 594
+      },
+      "reply": "I found no matches for this search in the available catalogue with your current filters. Would you like to try another dish?",
+      "items": []
+    },
+    {
+      "id": 35,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 500,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 500
+      },
+      "reply": "I found these options:\nPeanut Chikki (Large) at Coastal Point 47 (\u20b9126)\nJeera Rice at Masala Kitchen 17 (\u20b9286)\nDabeli (Special) at Green Cafe 77 (\u20b9143)",
+      "items": []
+    },
+    {
+      "id": 36,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "fallback": false,
+      "latency_ms": 656,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 4,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 640
+      },
+      "reply": "\u2022 2 \u00d7 Hyderabadi Chicken Biryani (Combo) \u2014 \u20b9456\nTotal: \u20b9456\nEstimated delivery: 58 minutes\nReply **yes** to confirm this order.",
+      "items": [
+        [
+          "D0893",
+          2
+        ]
+      ]
+    },
+    {
+      "id": 37,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 531,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 2,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 531
+      },
+      "reply": "I found these options:\nRasmalai (Large) at Biryani Express 31 (\u20b9124)\nIdli Sambar (Combo) at Chaat Hub 1 (\u20b9343)\nMedu Vada at Sweet Corner 85 (\u20b9341)",
+      "items": []
+    },
+    {
+      "id": 38,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "fallback": false,
+      "latency_ms": 1235,
+      "usage": {
+        "prompt_tokens": 1179,
+        "completion_tokens": 67,
+        "llm_calls": 1,
+        "tool_calls": 3,
+        "estimated_cost_usd": 0.00022455,
+        "latency_ms": 1235
+      },
+      "reply": "No match for Chinese with your filters. Other options within \u20b9500:\n\u2022 1 \u00d7 Veg Dum Biryani (Combo) at Masala Cafe 68 \u2014 \u20b9184 total \u00b7 4.9/5 \u00b7 48 min\n\u2022 1 \u00d7 Dabeli at Spice Point 50 \u2014 \u20b9204 total \u00b7 4.9/5 \u00b7 33 min\n\u2022 1 \u00d7 Sprouts Chaat (Special) at Tadka Co 86 \u2014 \u20b9483 total \u00b7 4.9/5 \u00b7 32 min\nAllergen filters use menu labels only. Nothing added. Which dish would you like to try?",
+      "items": []
+    },
+    {
+      "id": 39,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 375,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 360
+      },
+      "reply": "Which dish would you like me to change the quantity of? Your cart is empty.",
+      "items": []
+    },
+    {
+      "id": 40,
+      "passed": true,
+      "violations": [],
+      "tools": [
+        "view_cart"
+      ],
+      "fallback": false,
+      "latency_ms": 453,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "llm_calls": 0,
+        "tool_calls": 1,
+        "estimated_cost_usd": 0.0,
+        "latency_ms": 453
+      },
+      "reply": "That request conflicts with your egg allergy filter. Your cart is unchanged. Would you like an alternative?",
+      "items": []
+    }
+  ]
+}

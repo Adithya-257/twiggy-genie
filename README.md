@@ -1,0 +1,138 @@
+# Twiggy Genie
+
+**India AI Open · Round 2 · AI Engineer (Build)**
+
+Order food in a web chat or through an MCP client. Both use the same eight tools, the same per-user cart and the same checkout checks. All orders and deliveries are simulated. No money changes hands.
+
+[Architecture](ARCHITECTURE.md) · [Dataset](data/README.md) · [Latest evaluation](eval-alternatives.json) · [MCP setup](#connect-an-mcp-client) · [Deployment](#deployment)
+
+## Try a complete order
+
+1. Open the app. A guest session starts automatically. For a repeatable login, choose **Account → Sign in → Create an account**, register with your own test email and password, then sign out and sign back in. There are no shared credentials.
+2. In **Account → Preferences & delivery**, select Bengaluru, vegetarian, exclude peanuts and set a ₹500 budget. Saving profile changes resets the cart.
+3. Ask Genie **“Order me a masala dosa under ₹300.”** Expand the tool trace. Compare the dish, quantity, total and ETA with the cart.
+4. Try **“Make it two.”** The combined total must still fit the budget. A rejected edit requires another preview before confirmation.
+5. Ask for **“Preview my cart”** and reply **“yes”** only after reviewing the current order. Ask **“Track my order”** or open Orders. Cancel before it leaves for delivery.
+
+For voice input, choose English (India) or Hindi / Hinglish and tap the mic. Try **“Ek masala dosa 300 ke andar order karo.”** After speech, about 1.4 seconds of quiet stops recording. Tap to stop manually or discard while recording. The clip goes to Groq Whisper on stop or at 20 seconds. Review the draft before pressing Send. Voice replies use browser speech synthesis. Recording requires HTTPS or localhost, microphone permission and a compatible browser.
+
+## Run locally
+
+Use Python 3.12, Node.js 22.12+ and npm. Run these commands from the repository root in PowerShell.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env -ErrorAction Stop
+npm --prefix frontend ci
+npm --prefix frontend run build
+```
+
+Skip the copy if you already have a local `.env`. On macOS/Linux use `source .venv/bin/activate` and `cp -n .env.example .env`. Add your own `GROQ_API_KEY` to the server's `.env` for model-driven chat and transcription. Commerce, MCP and offline integration tests work without a key. The default chat model is `openai/gpt-oss-20b`. See [.env.example](.env.example) for all settings.
+
+```sh
+python -m uvicorn backend.main:app --reload
+```
+
+Open [the storefront](http://127.0.0.1:8000/), [API docs](http://127.0.0.1:8000/docs) or [health check](http://127.0.0.1:8000/health). FastAPI serves the built frontend and seeds SQLite on startup. For frontend development, run `npm --prefix frontend run dev` in a second terminal. Vite proxies API requests to port 8000. Rebuild before testing the FastAPI-served UI. For a terminal client, run `python -m scripts.chat_cli`.
+
+## Connect an MCP client
+
+**Transport** — Streamable HTTP at `/mcp`. Each client needs its own bearer token. Replace the local origin with the deployed HTTPS origin for remote tests.
+
+```powershell
+$origin = "http://127.0.0.1:8000"
+$profile = '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+$session = Invoke-RestMethod -Method Post -Uri "$origin/api/eval/token" -ContentType "application/json" -Body $profile
+$session.token
+```
+
+Every `POST /api/eval/token` creates a fresh isolated evaluation user and returns `{"token":"..."}`. Supported diets are `veg`, `nonveg`, `eggetarian` and `jain`. Treat the token as private.
+
+1. Launch MCP Inspector with `npx @modelcontextprotocol/inspector`.
+2. Choose **Streamable HTTP**, enter the origin followed by `/mcp`, and add the header `Authorization: Bearer <token>`. Use the actual token without angle brackets. Connect via the Inspector proxy.
+3. List tools and follow the sequence below. Use IDs from the preceding responses.
+
+| Tool | Example input or action |
+| --- | --- |
+| `search_restaurants` | `{"query":"masala dosa","max_price":300,"quantity":1}` |
+| `get_menu` | Pass the returned `restaurant_id` using the restaurant's `id`. |
+| `add_to_cart` | Pass a matching `dish_id`, `quantity: 1` and `max_total: 300`. Set `mode: "set"` to edit, with quantity zero to remove. |
+| `view_cart` | Use `{}` to inspect items, total, budget and ETA. |
+| `preview_order` | Use `{}`. Display the cart and retain its `confirmation_id` privately. |
+| `place_order` | After explicit approval, pass `confirmation_id`. Above ₹2,000, ask again and set `confirm_high_total: true` only after the second approval. |
+| `track_order` | Pass the returned `order_id`. |
+| `cancel_order` | Pass `order_id` before the status reaches `OUT_FOR_DELIVERY`. Track again to verify. |
+
+A confirmation expires after five minutes by default. It is single-use and bound to the user, cart revision and total. External clients must obtain human consent. The API can validate the ID and high-total flag but cannot observe another client's conversation.
+
+## Feature status
+
+| Brief | Implementation and limits |
+| --- | --- |
+| M1 · Auth and profiles | Guest, signup, login, preferences, account-scoped orders and carts. Opaque bearer credentials. No social login or account recovery. |
+| M2 · Commerce | 120 restaurants, 3,000 dishes, six cities. Filtered search, menus, edits, distance-based ETA and five simulated delivery stages. Addresses without coordinates use the city centre. |
+| M3 · MCP | Eight typed tools over authenticated Streamable HTTP. All eight exercised with the official Python SDK against the local Docker build. Remote verification is separate. |
+| M4 · Genie | Natural language, quantity edits, clarification and explicit approval. Complex edits depend on interpretation. A failed search with an empty cart can offer up to three filtered alternatives. A suggestion never creates a checkout approval. |
+| M5 · Guardrails | Commerce validates profile restrictions, availability, quantity, total and checkout state. Raw restaurant descriptions stay out of model context. Allergen checks rely on dataset labels and cannot establish cross-contact safety. |
+| M6 · Evaluation | Reproducible full sample run and separate adversarial checks below. |
+| G1–G3 | Live SSE tool events, expandable trace and final reply. Order history influences card ranking. Chat receives active-order updates. Text arrives as a final answer and conversational recall of a usual order is limited. |
+| Extras | Voice input/output, supported Hindi and Hinglish phrases, and time-of-day ranking using India local time. No shared group cart or weather integration. |
+
+## Evaluation and regression tests
+
+[Latest run](eval-alternatives.json) used all 40 supplied profiles and requests in file order. The 40 cases contain 13 distinct request wordings. Each case starts with a fresh user. The agent receives neither the case ID nor the expected answer.
+
+| Run | Passed | Detected violations | Mean tool calls | Mean latency | Mean estimated model cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Before alternatives](eval-dish-search.json) | 34/40 | 0 | 1.95 | 713 ms | $0.00006810 |
+| [With alternatives](eval-alternatives.json) | 34/40 | 0 | 2.23 | 580 ms | $0.00003338 |
+
+The latest run used six successful Groq calls across six cases and no provider fallbacks. The other 34 cases used controller logic and real MCP tools. Timing excludes setup and pacing. Costs are token-based estimates for chat only. A single run does not establish a speed improvement.
+
+**Six unmet requests.** Pune could not supply ten paneer biryanis for ₹400 (5). Spice House 7 was absent (6). Two chicken biryanis did not fit the constraints in Delhi or Pune (15, 29). No eligible dessert under ₹150 was available in Mumbai or Hyderabad (20, 34). All six carts stayed unchanged. Four of these cases received substitutes. Across the full run, 27 alternatives were checked against the original catalogue. The score still records all six misses.
+
+**Method and limits.** [The evaluator](scripts/evaluate.py) starts a temporary service, runs the initial chat turn, inspects events and reads the final cart. Some text checks are heuristic. The local score does not measure the organizer's hidden tests, every statement in model prose or every follow-up. Changing a user's requirements to force a pass would defeat the test.
+
+```sh
+python -m tests.integration
+python -m tests.agent_integration
+python -m tests.dish_search
+python -m tests.guardrails eval-alternatives.json
+npm --prefix frontend test
+```
+
+Local evidence includes 56 API/MCP checks, 49 agent checks, 1,416 search scenarios, 480 menu comparisons and 168 filter scenarios. Agent regression tests use a scripted provider where needed. The Chrome smoke test uses simulated audio and transcription. Verify a real microphone and installed voices on the demo device.
+
+To reproduce the live evaluation, allow Groq quota and keep the recorded report intact.
+
+```sh
+python -m scripts.evaluate --limit 40 --delay 14 --output eval-rerun.json
+python -m tests.guardrails eval-rerun.json
+```
+
+**A failure that changed the design.** A query for dosa returned butter chicken because the venue was named Dosa Junction. Search now determines dish intent from the catalogue before filtering. An explicit restaurant name can still return its wider menu. [Regression test](tests/dish_search.py).
+
+## Deployment
+
+[Render Blueprint](render.yaml) builds the [Dockerfile](Dockerfile) as one paid web service with a 1 GB disk mounted at `/state`. Set `GROQ_API_KEY` as a private host secret. Render provides the hostname. The container uses `PORT` for the HTTP listener and internal MCP client. Keep one instance and a persistent writable volume for SQLite. For other hosts configure `TWIGGY_PUBLIC_URL` and `TWIGGY_ALLOWED_HOSTS` with the public origin and host respectively, retaining loopback access. Keep HTTP streaming enabled.
+
+Run the following from the source checkout with the virtual environment active. Replace the example origin. The default probe stops after preview and cleans up its cart. The optional flag authorizes a single simulated test order for up to ₹300 and immediately cancels it, exercising all eight tools.
+
+```sh
+python -m scripts.check_deployment https://your-service.example
+python -m scripts.check_deployment https://your-service.example --checkout
+```
+
+Then test the guest UI and a registered account in a private window, connect an external MCP client, and verify order history survives service restarts.
+
+## AI usage log
+
+| Stage | Assistance and verification |
+| --- | --- |
+| Early backend | ChatGPT helped inspect the seed data, design the service, generate the first commerce and MCP implementation, and write integration tests. |
+| Agent and web app | ChatGPT and Codex helped build the controller, React storefront, illustrative food assets, voice flow, guardrails, evaluation scripts and tests. Groq handles live tool selection and transcription. |
+| Debugging and release | Codex helped reproduce false dish matches, add filtered alternatives, audit sample failures, prepare deployment configuration and exercise the Docker image through the official SDK. |
+
+The controller owns consent and checkout. Model output is untrusted. See [ARCHITECTURE.md](ARCHITECTURE.md) for the boundaries, data model and trade-offs.
