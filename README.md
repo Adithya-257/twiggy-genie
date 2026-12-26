@@ -2,11 +2,17 @@
 
 **India AI Open · Round 2 · AI Engineer (Build)**
 
+**[Open Twiggy Genie](https://twiggy-genie-52t9.onrender.com/)** · **[Judge walkthrough and test token](https://twiggy-genie-52t9.onrender.com/evaluate)** · [Health](https://twiggy-genie-52t9.onrender.com/health) · [API docs](https://twiggy-genie-52t9.onrender.com/docs)
+
 Order food in a web chat or through an MCP client. Both use the same eight tools, the same per-user cart and the same checkout checks. All orders and deliveries are simulated. No money changes hands.
 
 [Architecture](ARCHITECTURE.md) · [Dataset](data/README.md) · [Latest evaluation](eval-alternatives.json) · [MCP setup](#connect-an-mcp-client) · [Deployment](#deployment)
 
 ## For evaluators
+
+**Remote MCP endpoint** — `https://twiggy-genie-52t9.onrender.com/mcp` · Streamable HTTP · `Authorization: Bearer <token>`
+
+The live deployment passed all eight tool calls through the official Python SDK, including a simulated checkout, tracking, cancellation and a second tracking call confirming the cancellation. The mobile evaluation page also issued a working token for an isolated Bengaluru account.
 
 On the running service, open **/evaluate** for the MCP URL, an isolated test account and an eight-tool walkthrough. The storefront footer links to this page. Use **/health** to check readiness and **/docs** for the REST API. No personal account or Groq key is needed by the evaluator.
 
@@ -45,10 +51,10 @@ Open [the storefront](http://127.0.0.1:8000/), [API docs](http://127.0.0.1:8000/
 
 ## Connect an MCP client
 
-**Transport** — Streamable HTTP at `/mcp`. Each client needs its own bearer token. Replace the local origin with the deployed HTTPS origin for remote tests.
+**Transport** — Streamable HTTP at `/mcp`. Each client needs its own bearer token. The example uses the live service. For local tests, set `$origin` to `http://127.0.0.1:8000`.
 
 ```powershell
-$origin = "http://127.0.0.1:8000"
+$origin = "https://twiggy-genie-52t9.onrender.com"
 $profile = '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 $session = Invoke-RestMethod -Method Post -Uri "$origin/api/eval/token" -ContentType "application/json" -Body $profile
 $session.token

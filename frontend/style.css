@@ -850,8 +850,86 @@ dialog::backdrop {
   background: #2b2b2b45;
   backdrop-filter: blur(6px);
 }
-dialog .sticky {
-  background: var(--cream);
+.chat-drawer {
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  box-shadow: -8px 0 36px #42240e17;
+  --gutter: clamp(14px, 4vw, 24px);
+}
+.chat-drawer > section {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+}
+.chat-drawer > section > .row:first-child {
+  flex: none;
+  margin: 0;
+  padding: 14px var(--gutter);
+}
+.chat-drawer h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+}
+.chat-drawer h2 svg {
+  color: #c34614;
+}
+.chat-drawer button[aria-label="Close"] {
+  width: 36px;
+  height: 36px;
+  background: #ffebda;
+  border-radius: 50%;
+}
+.conversation,
+.chat-controls {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d6af90 transparent;
+}
+.conversation {
+  flex: 1;
+  min-height: 0;
+  padding: 10px var(--gutter) 16px;
+}
+.conversation:focus-visible {
+  outline: 2px solid #b84a19;
+  outline-offset: -3px;
+}
+.conversation .bubble {
+  background: #fff;
+  box-shadow: 0 2px 10px #753b0a0a;
+  border-radius: 6px 20px 20px;
+}
+.conversation .mine {
+  background: #ffeac9;
+  border-radius: 20px 6px 20px 20px;
+}
+.conversation > :last-child {
+  margin-bottom: 0;
+}
+.chat-controls {
+  flex: none;
+  max-height: 52%;
+  padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom));
+  background: #fffdf9;
+  box-shadow: 0 -5px 20px #7c420911;
+  border-radius: 22px 22px 0 0;
+}
+.chat-controls .voice-tools {
+  border: none;
+  padding: 0;
+}
+.chat-controls .voice-note {
+  display: block;
+  line-height: 1.35;
+  color: #6d5240;
+}
+.chat-controls .composer {
+  margin: 0;
 }
 @media (min-width: 761px) {
   dialog {
