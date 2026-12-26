@@ -81,6 +81,6 @@ The backend recognizes a limited vocabulary in Romanized Hindi and Devanagari. I
 
 ## Deployment boundary
 
-The [multi-stage image](Dockerfile) builds the frontend with Node, then runs FastAPI as an unprivileged user. SQLite lives at `/state/twiggy.sqlite3`. The [Render service](render.yaml) mounts one disk there. The internal MCP connection uses loopback on the assigned port. External clients use the HTTPS host and `/mcp`. The host allowlist includes the Render hostname when present. Explicit `TWIGGY_PUBLIC_URL` takes precedence for custom domains.
+The [multi-stage image](Dockerfile) builds the frontend with Node, then runs FastAPI as an unprivileged user. SQLite lives at `/state/twiggy.sqlite3`. Mount a persistent volume there for the full Docker app. The separate [Render static preview](render.yaml) serves only the frontend with a generated catalogue of open venues and a browser-local sample cart. It has no server, MCP endpoint, checkout or credentials. The internal MCP connection uses loopback on the assigned port. External clients use the HTTPS host and `/mcp`. The host allowlist includes the Render hostname when present. Explicit `TWIGGY_PUBLIC_URL` takes precedence for custom domains.
 
 The secret Groq key belongs only on the server. User-entered messages and relevant tool results may reach Groq. Profile address and coordinates are omitted from the initial model profile. Voice clips are forwarded from memory. Guest provisioning is public by design. Rate limits and monitoring for model usage are recommended before broad public traffic.

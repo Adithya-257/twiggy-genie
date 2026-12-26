@@ -53,6 +53,7 @@ function VenuePhoto({ id }) {
 }
 
 const storage = sessionStorage;
+const showcase = import.meta.env.MODE === "showcase";
 const initial = {
   city: "Bengaluru",
   budget: 500,
@@ -67,6 +68,8 @@ const diets = {
 };
 const read = (k) => JSON.parse(storage.getItem(k) || "[]");
 async function api(path, body, method = body ? "POST" : "GET", signal) {
+  if (showcase)
+    return (await import("./showcase")).browse(path, body, method, initial);
   const res = await fetch("/api/" + path, {
     signal,
     method,
@@ -236,7 +239,7 @@ function App() {
     });
   effect(() => {
     run(async () => {
-      if (!storage.token)
+      if (!showcase && !storage.token)
         storage.token = (await api("eval/token", initial)).token;
       const [user, c, past] = await Promise.all([
         api("profile"),
@@ -650,21 +653,25 @@ function App() {
               <Heart />
               <span>Saved</span>
             </button>
-            <button aria-label="Orders" onClick={() => open("Orders")}>
-              <ReceiptText />
-              <span>Orders</span>
-            </button>
-            <button
-              className="round"
-              aria-label="Account"
-              onClick={() => open("Account")}
-            >
-              <UserRound />
-            </button>
-            {!storage.account && (
-              <button className="nav-login" onClick={() => open("Sign in")}>
-                Sign in
-              </button>
+            {!showcase && (
+              <>
+                <button aria-label="Orders" onClick={() => open("Orders")}>
+                  <ReceiptText />
+                  <span>Orders</span>
+                </button>
+                <button
+                  className="round"
+                  aria-label="Account"
+                  onClick={() => open("Account")}
+                >
+                  <UserRound />
+                </button>
+                {!storage.account && (
+                  <button className="nav-login" onClick={() => open("Sign in")}>
+                    Sign in
+                  </button>
+                )}
+              </>
             )}
             <button
               className="primary"
@@ -683,23 +690,73 @@ function App() {
         {!ready && err && <button onClick={reset}>Retry as guest</button>}
         <div className="hero">
           <div className="relative">
-            <button className="eyebrow" onClick={() => open("Ask Genie")}>
-              <Sparkles size={16} /> Ask Genie <ArrowRight size={15} />
-            </button>
+            {showcase ? (
+              <span className="eyebrow">
+                <Soup size={16} /> Menu preview
+              </span>
+            ) : (
+              <button className="eyebrow" onClick={() => open("Ask Genie")}>
+                <Sparkles size={16} /> Ask Genie <ArrowRight size={15} />
+              </button>
+            )}
             <h1>
               What are you <em>craving?</em>
             </h1>
-            <p>Tell me what sounds good. I’ll find it near you.</p>
-            {composer}
-            <div className="row ideas">
-              {["Masala dosa under ₹300", "Best chaat", "Something sweet"].map(
-                (t) => (
-                  <button key={t} onClick={() => send(t)}>
-                    {t}
+            {showcase ? (
+              <>
+                <p>Browse local menus and build a sample cart.</p>
+                <form
+                  className="composer row"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    document.getElementById("explore").scrollIntoView();
+                  }}
+                >
+                  <Search />
+                  <input
+                    type="search"
+                    aria-label="Find food"
+                    placeholder="Try masala dosa or chaat"
+                    value={q}
+                    onChange={(e) => query(e.target.value)}
+                  />
+                  <button aria-label="See results">
+                    <ArrowRight />
                   </button>
-                ),
-              )}
-            </div>
+                </form>
+                <div className="row ideas">
+                  {["Masala dosa", "Chaat", "Biryani"].map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => {
+                        query(t);
+                        choose("");
+                        setFilter("All dishes");
+                        document.getElementById("explore").scrollIntoView();
+                      }}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <p>Tell me what sounds good. I’ll find it near you.</p>
+                {composer}
+                <div className="row ideas">
+                  {[
+                    "Masala dosa under ₹300",
+                    "Best chaat",
+                    "Something sweet",
+                  ].map((t) => (
+                    <button key={t} onClick={() => send(t)}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
         <div className="row between heading" id="explore" tabIndex={-1}>
@@ -820,14 +877,16 @@ function App() {
             </span>
           </button>
         )}
-        <button
-          className="floating"
-          aria-label="Ask Genie chat"
-          onClick={() => open("Ask Genie")}
-        >
-          <Sparkles />
-          <span>Ask Genie</span>
-        </button>
+        {!showcase && (
+          <button
+            className="floating"
+            aria-label="Ask Genie chat"
+            onClick={() => open("Ask Genie")}
+          >
+            <Sparkles />
+            <span>Ask Genie</span>
+          </button>
+        )}
       </main>
       {panel && (
         <Drawer
@@ -944,7 +1003,11 @@ function App() {
                   {cart.eta_minutes} min
                 </div>
                 <p>{p.address || p.city} · Simulated delivery</p>
-                {!preview ? (
+                {showcase ? (
+                  <p role="status">
+                    Preview only. Checkout and AI ordering require the full app.
+                  </p>
+                ) : !preview ? (
                   <button
                     className="action"
                     disabled={busy}
@@ -1335,14 +1398,18 @@ function App() {
                   ))}
                 </select>
               </label>
-              <label>
-                Delivery address
-                <input
-                  maxLength={500}
-                  value={draft.address || ""}
-                  onChange={(e) => edit({ ...draft, address: e.target.value })}
-                />
-              </label>
+              {!showcase && (
+                <label>
+                  Delivery address
+                  <input
+                    maxLength={500}
+                    value={draft.address || ""}
+                    onChange={(e) =>
+                      edit({ ...draft, address: e.target.value })
+                    }
+                  />
+                </label>
+              )}
               <label>
                 Diet
                 <select

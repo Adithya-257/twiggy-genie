@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node smoke.mjs",
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "build:static": "vite build --mode showcase --outDir dist-static"
   },
   "keywords": [],
   "author": "",
