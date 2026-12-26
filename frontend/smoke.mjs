@@ -136,6 +136,7 @@ try {
   await step.locator("button").click();
   await bar.getByText(/1 item · ₹/).waitFor();
   const price = Number((await bar.innerText()).split("₹")[1].split(/\s/)[0]);
+  const originalViewport = page.viewportSize();
   for (const width of [390, 1360]) {
     await page.setViewportSize({ width, height: 840 });
     const box = await bar.boundingBox();
@@ -276,6 +277,26 @@ try {
         ),
       ),
   );
+  for (const width of [390, 1360]) {
+    await page.setViewportSize({ width, height: 760 });
+    assert(
+      await modal.evaluate((dialog) => {
+        const log = dialog.querySelector(".conversation");
+        const controls = dialog.querySelector(".chat-controls");
+        const bottom = controls.getBoundingClientRect().top;
+        log.scrollTop = 0;
+        log.scrollTop = log.scrollHeight;
+        return (
+          log.scrollTop > 0 &&
+          dialog.scrollHeight === dialog.clientHeight &&
+          log.lastElementChild.getBoundingClientRect().bottom <= bottom &&
+          controls.getBoundingClientRect().top === bottom &&
+          dialog.querySelector("h2").getBoundingClientRect().top >= 0
+        );
+      }),
+    );
+  }
+  await page.setViewportSize(originalViewport);
   await click("Close");
   const credentials = async (password) => {
     await modal.getByLabel("Email").fill("shopper@example.test");

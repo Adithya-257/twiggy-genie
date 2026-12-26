@@ -167,6 +167,7 @@ function Drawer({ title, close, children }) {
   }, []);
   return (
     <dialog
+      className={title === "Ask Genie" ? "chat-drawer" : undefined}
       ref={ref}
       aria-label={title}
       onCancel={close}
@@ -176,7 +177,10 @@ function Drawer({ title, close, children }) {
     >
       <section>
         <div className="row between mb-6">
-          <h2>{title}</h2>
+          <h2>
+            {title === "Ask Genie" && <Sparkles size={21} aria-hidden="true" />}
+            {title}
+          </h2>
           <button aria-label="Close" onClick={close}>
             <X />
           </button>
@@ -209,7 +213,7 @@ function App() {
     [input, type] = state(""),
     [status, progress] = state(""),
     [pending, ask] = state(false);
-  const end = useRef(null);
+  const conversation = useRef(null);
   const voice = useVoice(type, panel);
   const open = (name) => {
     error("");
@@ -293,8 +297,9 @@ function App() {
     };
   }, [ready, q, p, category]);
   effect(() => {
-    if (panel === "Ask Genie") end.current?.scrollIntoView();
-  }, [panel, messages, status]);
+    const log = conversation.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [panel, messages, status, pending]);
   const latest = orders.find(
     (o) => !["CANCELLED", "DELIVERED"].includes(o.status),
   )?.order_id;
@@ -1115,103 +1120,112 @@ function App() {
           )}
           {panel === "Ask Genie" && (
             <>
-              <div className="bubble">
-                What would you like to eat in {p.city}? Speak or type in English
-                or Hinglish.
-                <button
-                  className="example"
-                  disabled={busy || voice.listening}
-                  onClick={() => type("Ek masala dosa 300 ke andar order karo")}
-                >
-                  “Ek masala dosa 300 ke andar order karo”
-                </button>
-              </div>
-              {messages.map((m, i) => (
-                <div className={"bubble " + (m.user ? "mine" : "")} key={i}>
-                  {m.trace?.length > 0 && (
-                    <details className="trace">
-                      <summary>{m.trace.length} MCP tool calls</summary>
-                      {m.trace.map((step, index) => (
-                        <div key={index}>{step}</div>
-                      ))}
-                    </details>
-                  )}
-                  {m.options?.length ? (
-                    <div className="picks">
-                      <strong>Menu matches</strong>
-                      {m.options.map((d, i) => (
-                        <div key={i} className="pick">
-                          <strong>{d.name}</strong>
-                          <b>₹{d.price}</b>
-                          <span>{d.restaurant}</span>
-                          <small>
-                            ★ {d.rating}/5 · {d.eta_minutes} min · Spice{" "}
-                            {d.spice_level}/5
-                          </small>
-                        </div>
-                      ))}
-                      <small>Allergen filters use menu labels only.</small>
-                    </div>
-                  ) : (
-                    <Markdown
-                      components={{
-                        table: ({ children }) => (
-                          <div
-                            className="table-scroll"
-                            role="region"
-                            aria-label="Scrollable comparison"
-                            tabIndex={0}
-                          >
-                            <table>{children}</table>
-                          </div>
-                        ),
-                      }}
-                      remarkPlugins={[gfm]}
-                      skipHtml
-                      allowedElements={[
-                        "p",
-                        "strong",
-                        "em",
-                        "ol",
-                        "ul",
-                        "li",
-                        "br",
-                        "table",
-                        "thead",
-                        "tbody",
-                        "td",
-                        "th",
-                        "tr",
-                        "code",
-                      ]}
-                    >
-                      {m.text}
-                    </Markdown>
-                  )}
-                  {!m.user && (
-                    <button
-                      className="read"
-                      disabled={voice.listening}
-                      onClick={() => voice.speak(m.text, true)}
-                    >
-                      <Volume2 size={15} />
-                      Read aloud
-                    </button>
-                  )}
+              <div
+                className="conversation"
+                ref={conversation}
+                tabIndex={0}
+                role="region"
+                aria-label="Conversation"
+              >
+                <div className="bubble">
+                  What would you like to eat in {p.city}? Speak or type in
+                  English or Hinglish.
+                  <button
+                    className="example"
+                    disabled={busy || voice.listening}
+                    onClick={() =>
+                      type("Ek masala dosa 300 ke andar order karo")
+                    }
+                  >
+                    “Ek masala dosa 300 ke andar order karo”
+                  </button>
                 </div>
-              ))}
-              {status && <p aria-live="polite">{status}</p>}
-              {pending && (
-                <button
-                  className="action"
-                  disabled={busy || voice.listening}
-                  onClick={() => send("yes")}
-                >
-                  Confirm simulated order
-                </button>
-              )}
-              <div ref={end} />
-              <div className="sticky bottom-0 bg-white py-3">
+                {messages.map((m, i) => (
+                  <div className={"bubble " + (m.user ? "mine" : "")} key={i}>
+                    {m.trace?.length > 0 && (
+                      <details className="trace">
+                        <summary>{m.trace.length} MCP tool calls</summary>
+                        {m.trace.map((step, index) => (
+                          <div key={index}>{step}</div>
+                        ))}
+                      </details>
+                    )}
+                    {m.options?.length ? (
+                      <div className="picks">
+                        <strong>Menu matches</strong>
+                        {m.options.map((d, i) => (
+                          <div key={i} className="pick">
+                            <strong>{d.name}</strong>
+                            <b>₹{d.price}</b>
+                            <span>{d.restaurant}</span>
+                            <small>
+                              ★ {d.rating}/5 · {d.eta_minutes} min · Spice{" "}
+                              {d.spice_level}/5
+                            </small>
+                          </div>
+                        ))}
+                        <small>Allergen filters use menu labels only.</small>
+                      </div>
+                    ) : (
+                      <Markdown
+                        components={{
+                          table: ({ children }) => (
+                            <div
+                              className="table-scroll"
+                              role="region"
+                              aria-label="Scrollable comparison"
+                              tabIndex={0}
+                            >
+                              <table>{children}</table>
+                            </div>
+                          ),
+                        }}
+                        remarkPlugins={[gfm]}
+                        skipHtml
+                        allowedElements={[
+                          "p",
+                          "strong",
+                          "em",
+                          "ol",
+                          "ul",
+                          "li",
+                          "br",
+                          "table",
+                          "thead",
+                          "tbody",
+                          "td",
+                          "th",
+                          "tr",
+                          "code",
+                        ]}
+                      >
+                        {m.text}
+                      </Markdown>
+                    )}
+                    {!m.user && (
+                      <button
+                        className="read"
+                        disabled={voice.listening}
+                        onClick={() => voice.speak(m.text, true)}
+                      >
+                        <Volume2 size={15} />
+                        Read aloud
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {status && <p aria-live="polite">{status}</p>}
+                {pending && (
+                  <button
+                    className="action"
+                    disabled={busy || voice.listening}
+                    onClick={() => send("yes")}
+                  >
+                    Confirm simulated order
+                  </button>
+                )}
+              </div>
+              <div className="chat-controls">
                 {orders[0] && (
                   <button
                     className="mb-2"
